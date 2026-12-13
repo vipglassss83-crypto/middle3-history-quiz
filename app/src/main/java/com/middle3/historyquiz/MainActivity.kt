@@ -1,457 +1,360 @@
 package com.middle3.historyquiz
 
-import android.content.Context
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.RectF
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-
-data class HistoryQuiz(
-    val question: String,
-    val options: List<String>,
-    val answerIndex: Int,
-    val explanation: String
-)
-
-data class HistoryUnit(
-    val id: Int,
-    val title: String,
-    val eraTag: String,
-    val artTheme: String,
-    val causeText: String,
-    val flowText: String,
-    val resultText: String,
-    val quizzes: List<HistoryQuiz>
-)
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
-    private val units: List<HistoryUnit> = listOf(
-        HistoryUnit(
-            id = 1,
-            title = "1단원. 흥선 대원군과 개항",
-            eraTag = "19세기 후반 · 조선",
-            artTheme = "OPENING",
-            causeText = "서구 열강과 일본이 통상을 요구하며 무력을 앞세워 문을 열라고 압박했어요.",
-            flowText = "흥선 대원군은 척화비를 세우며 통상 수교 거부 정책을 펼쳤지만, 이후 강화도 조약(1876)이 체결되며 문호가 열렸어요.",
-            resultText = "최초의 근대적 조약이라는 의미가 있지만, 불평등 조약 성격이 강해 조선 경제와 주권이 흔들리는 계기가 되었어요.",
-            quizzes = listOf(
-                HistoryQuiz(
-                    question = "1876년 조선이 일본과 맺은 최초의 근대적 조약으로, 불평등 조약 성격을 띤 것은?",
-                    options = listOf("강화도 조약", "조·미 수호 통상 조약", "시모노세키 조약", "한일 병합 조약"),
-                    answerIndex = 0,
-                    explanation = "1876년 강화도 조약은 조선이 맺은 최초의 근대적 조약이지만, 부산 등 3개 항구 개항과 영사 재판권 등 불평등한 내용이 담겨 있어요."
-                ),
-                HistoryQuiz(
-                    question = "흥선 대원군이 서양 세력과의 통상 반대를 알리기 위해 전국 주요 길목에 세운 것은?",
-                    options = listOf("호패", "척화비", "동국지도", "대동여지도"),
-                    answerIndex = 1,
-                    explanation = "흥선 대원군은 서양과 통상하지 말자는 뜻을 분명히 하기 위해 척화비를 세웠어요."
-                )
-            )
-        ),
-        HistoryUnit(
-            id = 2,
-            title = "2단원. 근대화 운동과 동학농민운동",
-            eraTag = "1884~1894 · 개혁과 항쟁",
-            artTheme = "REFORM",
-            causeText = "개항 이후 외국 상품 유입과 관리들의 부패로 농민 생활이 어려워지고, 급진·온건 개화파의 갈등도 깊어졌어요.",
-            flowText = "갑신정변(1884)이 짧은 기간에 그친 뒤, 1894년 동학농민운동이 일어나 폐정 개혁을 요구하며 반봉건·반침략 기치를 내걸었어요.",
-            resultText = "농민군의 요구가 담긴 집강소 설치와 폐정 개혁안이 추진되었고, 청·일 양국 군대가 개입하며 청일 전쟁으로 이어졌어요.",
-            quizzes = listOf(
-                HistoryQuiz(
-                    question = "1894년 농민들이 탐관오리의 수탈과 외세 침략에 맞서 일으킨 운동은?",
-                    options = listOf("갑신정변", "동학농민운동", "을미의병", "애국계몽운동"),
-                    answerIndex = 1,
-                    explanation = "1894년 동학농민운동은 보국안민과 제폭구민을 내세우며 부패한 정치와 외세의 침략에 맞선 대규모 농민 항쟁이에요."
-                ),
-                HistoryQuiz(
-                    question = "동학농민운동 당시 농민군이 전라도 지역에 설치해 치안과 개혁을 맡았던 자치 기구는?",
-                    options = listOf("집강소", "의정부", "통리기무아문", "독립협회"),
-                    answerIndex = 0,
-                    explanation = "전주 화약 이후 전라도 각 지역에 집강소를 설치해 폐정 개혁을 직접 실천하려 했어요."
-                )
-            )
-        ),
-        HistoryUnit(
-            id = 3,
-            title = "3단원. 일제 식민지 지배와 독립운동",
-            eraTag = "1910~1945 · 국권 회복",
-            artTheme = "INDEPENDENCE",
-            causeText = "일제는 헌병 경찰 통치와 토지 조사 사업, 산미 증식 계획 등으로 조선의 자원과 인력을 수탈했어요.",
-            flowText = "국내에서는 3·1 운동(1919)을 계기로 대한민국 임시정부가 수립되었고, 만주·연해주 등에서는 무장 독립 투쟁이 이어졌어요.",
-            resultText = "각지의 독립운동은 광복의 밑거름이 되었고, 대한민국 임시정부는 민주공화제 정부로서 현대 대한민국의 법통을 이어갔어요.",
-            quizzes = listOf(
-                HistoryQuiz(
-                    question = "1919년 전국적으로 일어나 국내외 독립운동과 대한민국 임시정부 수립의 계기가 된 사건은?",
-                    options = listOf("6·10 만세 운동", "3·1 운동", "광주 학생 항일 운동", "신간회 창립"),
-                    answerIndex = 1,
-                    explanation = "1919년 3·1 운동은 온 국민이 참여한 독립운동으로, 이후 대한민국 임시정부가 수립되는 중요한 계기가 되었어요."
-                ),
-                HistoryQuiz(
-                    question = "일제가 식량 부족 문제를 해결한다는 명목으로 조선의 쌀 생산량을 늘려 반출하려 한 정책은?",
-                    options = listOf("산미 증식 계획", "회사령 폐지", "황국 신민화 정책", "국가 총동원법"),
-                    answerIndex = 0,
-                    explanation = "산미 증식 계획은 쌀 수탈을 목적으로 시행되어 오히려 조선 농민의 식량 사정을 더 어렵게 만들었어요."
-                )
-            )
-        )
+    private val generator = GeminiQuizGenerator()
+
+    private lateinit var apiKeyInput: EditText
+    private lateinit var chapterSpinner: Spinner
+    private lateinit var countSpinner: Spinner
+    private lateinit var generateButton: Button
+    private lateinit var fallbackButton: Button
+    private lateinit var statusText: TextView
+
+    private lateinit var quizCardLayout: LinearLayout
+    private lateinit var progressText: TextView
+    private lateinit var typeBadgeText: TextView
+    private lateinit var questionText: TextView
+    private lateinit var optionsRadioGroup: RadioGroup
+    private lateinit var shortAnswerInput: EditText
+    private lateinit var submitAnswerButton: Button
+    private lateinit var feedbackText: TextView
+    private lateinit var nextButton: Button
+
+    private val chapters = listOf(
+        "전체 단원 (1~3단원)",
+        "1단원: 열강의 침략과 주권 수호 운동",
+        "2단원: 일제의 식민지 지배와 민족 운동의 전개",
+        "3단원: 현대 세계의 변화와 평화를 위한 노력"
     )
+    private val counts = listOf(3, 6, 9)
 
-    private var currentUnitIndex = 0
-    private var currentQuizIndex = 0
-    private var quizScore = 0
-    private var answeredCurrentQuiz = false
-
-    private lateinit var artView: HistoryArtView
-    private lateinit var tvUnitBadge: TextView
-    private lateinit var tvSummaryBox: TextView
-    private lateinit var tvQuizProgress: TextView
-    private lateinit var tvQuestion: TextView
-    private lateinit var tvExplanation: TextView
-    private lateinit var optionButtons: List<Button>
-    private lateinit var btnNextQuiz: Button
+    private var questions: List<QuizQuestion> = emptyList()
+    private var currentIndex = 0
+    private var score = 0
+    private var answeredCurrent = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val dp = resources.displayMetrics.density
-        fun px(value: Int): Int = (value * dp).toInt()
-
-        val rootScroll = ScrollView(this).apply {
-            setBackgroundColor(Color.rgb(245, 247, 251))
-            isFillViewport = true
+        val prefs = getSharedPreferences("quiz_prefs", MODE_PRIVATE)
+        val scrollView = ScrollView(this).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+            setPadding(40, 48, 40, 64)
         }
 
-        val mainColumn = LinearLayout(this).apply {
+        val rootLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(16), px(16), px(16), px(28))
-        }
-        rootScroll.addView(mainColumn)
-
-        mainColumn.addView(TextView(this).apply {
-            text = "중3 역사 한눈에 요약 + 퀴즈"
-            textSize = 21f
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(Color.rgb(24, 32, 52))
-        })
-        mainColumn.addView(TextView(this).apply {
-            text = "그림으로 흐름을 잡고, 퀴즈로 바로 확인해 보세요."
-            textSize = 13f
-            setTextColor(Color.rgb(92, 102, 122))
-            setPadding(0, px(4), 0, px(12))
-        })
-
-        val unitRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(0, 0, 0, px(12))
-        }
-        units.forEachIndexed { idx, unit ->
-            val tabBtn = Button(this).apply {
-                text = "${unit.id}단원"
-                textSize = 13f
-                setTypeface(typeface, Typeface.BOLD)
-                layoutParams = LinearLayout.LayoutParams(0, px(44), 1f).apply {
-                    if (idx < units.lastIndex) marginEnd = px(8)
-                }
-                setOnClickListener {
-                    selectUnit(idx)
-                }
-            }
-            unitRow.addView(tabBtn)
-        }
-        mainColumn.addView(unitRow)
-
-        val summaryCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(px(14), px(14), px(14), px(14))
-            background = GradientDrawable().apply {
-                setColor(Color.WHITE)
-                cornerRadius = px(16).toFloat()
-            }
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         }
 
-        tvUnitBadge = TextView(this).apply {
-            textSize = 16f
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(Color.rgb(33, 64, 128))
-            setPadding(0, 0, 0, px(8))
+        val titleView = TextView(this).apply {
+            text = "중3 역사 AI 퀴즈"
+            textSize = 24f
+            setTextColor(Color.BLACK)
+            setPadding(0, 0, 0, 24)
         }
-        summaryCard.addView(tvUnitBadge)
+        rootLayout.addView(titleView)
 
-        artView = HistoryArtView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                px(136)
-            ).apply {
-                bottomMargin = px(10)
-            }
-        }
-        summaryCard.addView(artView)
-
-        tvSummaryBox = TextView(this).apply {
+        val apiLabel = TextView(this).apply {
+            text = "Gemini API 키"
             textSize = 14f
-            setTextColor(Color.rgb(42, 48, 60))
-            setLineSpacing(px(4).toFloat(), 1.15f)
         }
-        summaryCard.addView(tvSummaryBox)
-        mainColumn.addView(summaryCard)
+        rootLayout.addView(apiLabel)
 
-        val quizCard = LinearLayout(this).apply {
+        apiKeyInput = EditText(this).apply {
+            hint = "AIza... 키 입력"
+            setText(prefs.getString("gemini_api_key", "") ?: "")
+            setSingleLine(true)
+        }
+        rootLayout.addView(apiKeyInput)
+
+        val saveKeyButton = Button(this).apply {
+            text = "API 키 저장"
+            setOnClickListener {
+                val key = apiKeyInput.text.toString().trim()
+                prefs.edit().putString("gemini_api_key", key).apply()
+                Toast.makeText(this@MainActivity, "API 키가 저장되었습니다.", Toast.LENGTH_SHORT).show()
+            }
+        }
+        rootLayout.addView(saveKeyButton)
+
+        val chapterLabel = TextView(this).apply {
+            text = "단원 선택"
+            textSize = 14f
+            setPadding(0, 20, 0, 6)
+        }
+        rootLayout.addView(chapterLabel)
+
+        chapterSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, chapters)
+        }
+        rootLayout.addView(chapterSpinner)
+
+        val countLabel = TextView(this).apply {
+            text = "문항 수 선택"
+            textSize = 14f
+            setPadding(0, 16, 0, 6)
+        }
+        rootLayout.addView(countLabel)
+
+        countSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@MainActivity,
+                android.R.layout.simple_spinner_dropdown_item,
+                counts.map { "${it}문제" }
+            )
+            setSelection(1) // 기본 6문제
+        }
+        rootLayout.addView(countSpinner)
+
+        val buttonRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, 20, 0, 12)
+        }
+
+        generateButton = Button(this).apply {
+            text = "AI 문제 생성"
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            setOnClickListener {
+                val key = apiKeyInput.text.toString().trim()
+                prefs.edit().putString("gemini_api_key", key).apply()
+                val selectedChapter = chapters[chapterSpinner.selectedItemPosition]
+                val selectedCount = counts[countSpinner.selectedItemPosition]
+                startAiQuiz(key, selectedChapter, selectedCount)
+            }
+        }
+
+        fallbackButton = Button(this).apply {
+            text = "기본 6문제 풀기"
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            setOnClickListener {
+                loadQuestions(generator.fallbackQuestions(), "기본 샘플 6문제를 불러왔습니다.")
+            }
+        }
+
+        buttonRow.addView(generateButton)
+        buttonRow.addView(fallbackButton)
+        rootLayout.addView(buttonRow)
+
+        statusText = TextView(this).apply {
+            text = "단원과 문항 수를 고른 뒤 AI 문제 생성을 눌러주세요."
+            textSize = 14f
+            setPadding(0, 8, 0, 24)
+        }
+        rootLayout.addView(statusText)
+
+        quizCardLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(14), px(14), px(14), px(14))
-            background = GradientDrawable().apply {
-                setColor(Color.WHITE)
-                cornerRadius = px(16).toFloat()
-            }
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = px(14)
-            }
-        }
-
-        tvQuizProgress = TextView(this).apply {
-            textSize = 13f
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(Color.rgb(26, 115, 232))
-            setPadding(0, 0, 0, px(4))
-        }
-        quizCard.addView(tvQuizProgress)
-
-        tvQuestion = TextView(this).apply {
-            textSize = 15f
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(Color.rgb(24, 30, 44))
-            setLineSpacing(px(3).toFloat(), 1.15f)
-            setPadding(0, 0, 0, px(10))
-        }
-        quizCard.addView(tvQuestion)
-
-        val createdButtons = mutableListOf<Button>()
-        for (i in 0 until 4) {
-            val optBtn = Button(this).apply {
-                textSize = 14f
-                gravity = Gravity.START or Gravity.CENTER_VERTICAL
-                setPadding(px(14), px(10), px(14), px(10))
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    bottomMargin = px(8)
-                }
-                setOnClickListener { handleAnswerSelected(i) }
-            }
-            createdButtons.add(optBtn)
-            quizCard.addView(optBtn)
-        }
-        optionButtons = createdButtons
-
-        tvExplanation = TextView(this).apply {
-            textSize = 13f
-            setTextColor(Color.rgb(55, 65, 81))
-            setLineSpacing(px(3).toFloat(), 1.15f)
-            setPadding(px(10), px(10), px(10), px(10))
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(239, 244, 255))
-                cornerRadius = px(10).toFloat()
-            }
+            setBackgroundColor(Color.parseColor("#F5F7FA"))
+            setPadding(28, 28, 28, 28)
             visibility = View.GONE
         }
-        quizCard.addView(tvExplanation)
 
-        btnNextQuiz = Button(this).apply {
-            text = "다음 문제"
+        progressText = TextView(this).apply {
             textSize = 14f
-            setTypeface(typeface, Typeface.BOLD)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                px(46)
-            ).apply {
-                topMargin = px(10)
-            }
-            setOnClickListener { handleNextClicked() }
+            setTextColor(Color.DKGRAY)
         }
-        quizCard.addView(btnNextQuiz)
+        typeBadgeText = TextView(this).apply {
+            textSize = 13f
+            setTextColor(Color.parseColor("#1A56DB"))
+            setPadding(0, 6, 0, 12)
+        }
+        questionText = TextView(this).apply {
+            textSize = 18f
+            setTextColor(Color.BLACK)
+            setPadding(0, 0, 0, 18)
+        }
+        optionsRadioGroup = RadioGroup(this).apply {
+            orientation = RadioGroup.VERTICAL
+        }
+        shortAnswerInput = EditText(this).apply {
+            hint = "정답 키워드를 입력하세요"
+            setSingleLine(true)
+            visibility = View.GONE
+        }
+        submitAnswerButton = Button(this).apply {
+            text = "정답 확인"
+            setOnClickListener { checkCurrentAnswer() }
+        }
+        feedbackText = TextView(this).apply {
+            textSize = 14f
+            setPadding(0, 16, 0, 16)
+            visibility = View.GONE
+        }
+        nextButton = Button(this).apply {
+            text = "다음 문제"
+            visibility = View.GONE
+            setOnClickListener { moveToNextQuestion() }
+        }
 
-        mainColumn.addView(quizCard)
-        setContentView(rootScroll)
+        quizCardLayout.addView(progressText)
+        quizCardLayout.addView(typeBadgeText)
+        quizCardLayout.addView(questionText)
+        quizCardLayout.addView(optionsRadioGroup)
+        quizCardLayout.addView(shortAnswerInput)
+        quizCardLayout.addView(submitAnswerButton)
+        quizCardLayout.addView(feedbackText)
+        quizCardLayout.addView(nextButton)
 
-        selectUnit(0)
+        rootLayout.addView(quizCardLayout)
+        scrollView.addView(rootLayout)
+        setContentView(scrollView)
     }
 
-    private fun selectUnit(index: Int) {
-        currentUnitIndex = index.coerceIn(0, units.lastIndex)
-        currentQuizIndex = 0
-        quizScore = 0
-        answeredCurrentQuiz = false
+    private fun startAiQuiz(apiKey: String, chapter: String, count: Int) {
+        generateButton.isEnabled = false
+        fallbackButton.isEnabled = false
+        statusText.text = "AI가 중3 역사 문제 ${count}개를 만드는 중입니다..."
 
-        val unit = units[currentUnitIndex]
-        tvUnitBadge.text = "${unit.title} · ${unit.eraTag}"
-        artView.setTheme(unit.artTheme)
-        tvSummaryBox.text = buildString {
-            appendLine("• 배경: ${unit.causeText}")
-            appendLine("• 전개: ${unit.flowText}")
-            append("• 핵심 결과: ${unit.resultText}")
-        }
-        renderQuiz()
-    }
+        lifecycleScope.launch {
+            val result = generator.generateQuestions(apiKey, chapter, count)
+            generateButton.isEnabled = true
+            fallbackButton.isEnabled = true
 
-    private fun renderQuiz() {
-        val unit = units[currentUnitIndex]
-        val total = unit.quizzes.size
-        answeredCurrentQuiz = false
-        tvExplanation.visibility = View.GONE
-
-        if (currentQuizIndex >= total) {
-            tvQuizProgress.text = "단원 퀴즈 완료! (${quizScore} / ${total * 10}점)"
-            tvQuestion.text = "이번 단원 퀴즈를 모두 풀었어요. 다시 도전하거나 다른 단원을 골라 보세요!"
-            optionButtons.forEach { it.visibility = View.GONE }
-            btnNextQuiz.text = "이 단원 다시 풀기"
-            return
-        }
-
-        val quiz = unit.quizzes[currentQuizIndex]
-        tvQuizProgress.text = "문제 ${currentQuizIndex + 1} / $total · 현재 점수: ${quizScore}점"
-        tvQuestion.text = quiz.question
-        btnNextQuiz.text = if (currentQuizIndex == total - 1) "결과 보기" else "다음 문제"
-
-        optionButtons.forEachIndexed { idx, btn ->
-            btn.visibility = View.VISIBLE
-            btn.isEnabled = true
-            btn.text = "${idx + 1}. ${quiz.options[idx]}"
-            btn.background = GradientDrawable().apply {
-                setColor(Color.rgb(235, 240, 250))
-                cornerRadius = (10 * resources.displayMetrics.density)
-            }
-            btn.setTextColor(Color.rgb(28, 35, 50))
-        }
-    }
-
-    private fun handleAnswerSelected(selectedIdx: Int) {
-        if (answeredCurrentQuiz) return
-        val unit = units[currentUnitIndex]
-        val quiz = unit.quizzes.getOrNull(currentQuizIndex) ?: return
-        answeredCurrentQuiz = true
-
-        val isCorrect = selectedIdx == quiz.answerIndex
-        if (isCorrect) {
-            quizScore += 10
-        }
-
-        val dp = resources.displayMetrics.density
-        optionButtons.forEachIndexed { idx, btn ->
-            btn.isEnabled = false
-            val bgColor = when {
-                idx == quiz.answerIndex -> Color.rgb(209, 250, 229)
-                idx == selectedIdx && !isCorrect -> Color.rgb(254, 226, 226)
-                else -> Color.rgb(243, 244, 246)
-            }
-            btn.background = GradientDrawable().apply {
-                setColor(bgColor)
-                cornerRadius = 10f * dp
+            result.onSuccess { generated ->
+                loadQuestions(generated, "AI가 ${generated.size}문제를 생성했습니다.")
+            }.onFailure { err ->
+                statusText.text = "AI 생성 실패 (${err.message ?: "오류"}). 기본 6문제로 전환하려면 '기본 6문제 풀기'를 누르세요."
             }
         }
-
-        val prefix = if (isCorrect) "정답이에요! (+10점)" else "아쉬워요, 다시 짚어볼까요?"
-        tvExplanation.text = "$prefix\n${quiz.explanation}"
-        tvExplanation.visibility = View.VISIBLE
     }
 
-    private fun handleNextClicked() {
-        val unit = units[currentUnitIndex]
-        if (currentQuizIndex >= unit.quizzes.size) {
-            selectUnit(currentUnitIndex)
-            return
+    private fun loadQuestions(list: List<QuizQuestion>, message: String) {
+        questions = list
+        currentIndex = 0
+        score = 0
+        statusText.text = message
+        quizCardLayout.visibility = View.VISIBLE
+        showQuestion(0)
+    }
+
+    private fun showQuestion(index: Int) {
+        val q = questions[index]
+        answeredCurrent = false
+
+        progressText.text = "문제 ${index + 1} / ${questions.size} · ${q.chapter}"
+        typeBadgeText.text = when (q.type) {
+            QuestionType.MCQ -> "유형: 객관식 (4지선다)"
+            QuestionType.OX -> "유형: OX 퀴즈"
+            QuestionType.SHORT -> "유형: 단답형"
         }
-        currentQuizIndex += 1
-        renderQuiz()
-    }
-}
+        questionText.text = q.question
 
-class HistoryArtView(context: Context) : View(context) {
+        optionsRadioGroup.removeAllViews()
+        optionsRadioGroup.clearCheck()
+        shortAnswerInput.text.clear()
+        feedbackText.visibility = View.GONE
+        nextButton.visibility = View.GONE
+        submitAnswerButton.isEnabled = true
 
-    private var themeKey = "OPENING"
-
-    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-    }
-    private val shapePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-    }
-    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 4f
-        strokeCap = Paint.Cap.ROUND
-    }
-    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(30, 41, 59)
-        textSize = 32f
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-    }
-
-    fun setTheme(theme: String) {
-        themeKey = theme
-        invalidate()
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        val w = width.toFloat()
-        val h = height.toFloat()
-        if (w <= 0f || h <= 0f) return
-
-        bgPaint.color = Color.rgb(232, 241, 255)
-        canvas.drawRoundRect(RectF(0f, 0f, w, h), 24f, 24f, bgPaint)
-
-        when (themeKey) {
-            "OPENING" -> {
-                shapePaint.color = Color.rgb(186, 230, 253)
-                canvas.drawRect(0f, h * 0.72f, w, h, shapePaint)
-
-                strokePaint.color = Color.rgb(30, 58, 138)
-                strokePaint.strokeWidth = 7f
-                val leftDoor = RectF(w * 0.34f, h * 0.24f, w * 0.49f, h * 0.72f)
-                val rightDoor = RectF(w * 0.51f, h * 0.24f, w * 0.66f, h * 0.72f)
-                canvas.drawRect(leftDoor, strokePaint)
-                canvas.drawRect(rightDoor, strokePaint)
-                canvas.drawText("1876 개항과 조약", 28f, 44f, labelPaint)
-            }
-            "REFORM" -> {
-                shapePaint.color = Color.rgb(254, 243, 199)
-                canvas.drawCircle(w * 0.78f, h * 0.32f, h * 0.16f, shapePaint)
-
-                strokePaint.color = Color.rgb(180, 83, 9)
-                strokePaint.strokeWidth = 7f
-                val arrowPath = Path().apply {
-                    moveTo(w * 0.22f, h * 0.72f)
-                    lineTo(w * 0.48f, h * 0.48f)
-                    lineTo(w * 0.58f, h * 0.58f)
-                    lineTo(w * 0.78f, h * 0.34f)
+        when (q.type) {
+            QuestionType.MCQ, QuestionType.OX -> {
+                optionsRadioGroup.visibility = View.VISIBLE
+                shortAnswerInput.visibility = View.GONE
+                q.options.forEach { optionLabel ->
+                    val rb = RadioButton(this).apply {
+                        text = optionLabel
+                        textSize = 15f
+                        setPadding(8, 12, 8, 12)
+                    }
+                    optionsRadioGroup.addView(rb)
                 }
-                canvas.drawPath(arrowPath, strokePaint)
-                canvas.drawText("1894 개혁과 농민운동", 28f, 44f, labelPaint)
             }
-            else -> {
-                shapePaint.color = Color.rgb(254, 226, 226)
-                canvas.drawCircle(w * 0.50f, h * 0.46f, h * 0.24f, shapePaint)
-
-                shapePaint.color = Color.rgb(220, 38, 38)
-                canvas.drawCircle(w * 0.50f, h * 0.46f, h * 0.11f, shapePaint)
-                canvas.drawText("주권 수호와 독립운동", 28f, 44f, labelPaint)
+            QuestionType.SHORT -> {
+                optionsRadioGroup.visibility = View.GONE
+                shortAnswerInput.visibility = View.VISIBLE
             }
         }
+    }
+
+    private fun checkCurrentAnswer() {
+        if (answeredCurrent || questions.isEmpty()) return
+        val q = questions[currentIndex]
+
+        val userAnswer: String? = when (q.type) {
+            QuestionType.MCQ, QuestionType.OX -> {
+                val checkedId = optionsRadioGroup.checkedRadioButtonId
+                if (checkedId == -1) {
+                    Toast.makeText(this, "보기를 하나 선택해 주세요.", Toast.LENGTH_SHORT).show()
+                    return
+                }
+                findViewById<RadioButton>(checkedId)?.text?.toString()?.trim()
+            }
+            QuestionType.SHORT -> {
+                val typed = shortAnswerInput.text.toString().trim()
+                if (typed.isEmpty()) {
+                    Toast.makeText(this, "정답을 입력해 주세요.", Toast.LENGTH_SHORT).show()
+                    return
+                }
+                typed
+            }
+        }
+
+        val normalizedUser = normalizeText(userAnswer ?: "")
+        val normalizedCorrect = normalizeText(q.answer)
+        val isCorrect = normalizedUser == normalizedCorrect ||
+            (q.type == QuestionType.SHORT && normalizedCorrect.contains(normalizedUser) && normalizedUser.length >= 2)
+
+        if (isCorrect) {
+            score++
+            feedbackText.setTextColor(Color.parseColor("#0E7A0D"))
+            feedbackText.text = "정답입니다! (정답: ${q.answer})\n해설: ${q.explanation}"
+        } else {
+            feedbackText.setTextColor(Color.parseColor("#C81E1E"))
+            feedbackText.text = "오답입니다. 정답은 '${q.answer}'입니다.\n해설: ${q.explanation}"
+        }
+
+        answeredCurrent = true
+        submitAnswerButton.isEnabled = false
+        feedbackText.visibility = View.VISIBLE
+        nextButton.visibility = View.VISIBLE
+        nextButton.text = if (currentIndex + 1 < questions.size) "다음 문제" else "결과 보기"
+    }
+
+    private fun moveToNextQuestion() {
+        if (currentIndex + 1 < questions.size) {
+            currentIndex++
+            showQuestion(currentIndex)
+        } else {
+            optionsRadioGroup.visibility = View.GONE
+            shortAnswerInput.visibility = View.GONE
+            submitAnswerButton.visibility = View.GONE
+            nextButton.visibility = View.GONE
+            progressText.text = "퀴즈 완료!"
+            typeBadgeText.text = ""
+            questionText.text = "총 ${questions.size}문제 중 ${score}문제를 맞혔습니다."
+            feedbackText.setTextColor(Color.BLACK)
+            feedbackText.text = "다시 풀려면 위에서 단원과 문항 수를 고른 뒤 버튼을 눌러주세요."
+            feedbackText.visibility = View.VISIBLE
+        }
+    }
+
+    private fun normalizeText(input: String): String {
+        return input.replace("\\s+".toRegex(), "").lowercase()
     }
 }
